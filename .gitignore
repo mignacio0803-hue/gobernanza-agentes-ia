@@ -1,0 +1,21 @@
+# Secretos: nunca se suben al repositorio (RS-SEC-01)
+.env
+
+# Datos y registros generados en ejecución.
+# Se ignora el contenido, pero se conserva un .gitkeep para que la carpeta exista
+data/*
+!data/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# Entorno virtual y cachés de Python
+.venv/
+__pycache__/
+*.py[cod]
+
+#Cachés de herramientas
+.pytest_cache/
+.ruff_cache/
+
+# macOS
+.DS_Store

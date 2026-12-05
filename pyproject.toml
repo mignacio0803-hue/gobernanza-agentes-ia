@@ -1,0 +1,72 @@
+[project]
+name = "gobernanza-agentes-ia"
+version = "0.1.0"
+description = "Plataforma de gobernanza para agentes de IA sobre Odoo (prototipo académico)"
+readme = "README.md"
+authors = [
+    { name = "Martin Ocares", email = "mignacio0803@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "bcrypt>=5.1.0",
+    "cryptography>=51.0.1",
+    "faker>=40.69.0",
+    "fastapi>=0.165.2",
+    "google-genai>=3.7.0",
+    "httpx>=0.29.0",
+    "itsdangerous>=2.2.0",
+    "jinja2>=3.1.6",
+    "mcp>=2.3.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.4",
+    "uvicorn>=0.55.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# Los paquetes que viven en src/ (por defecto uv_build esperaría uno solo: gobernanza_agentes_ia)
+module-name = ["odoo_client","mcp_servers","gateway","panel","agent"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100              # Largo máximo de línea
+target-version = "py312"       # Sintaxis de Python 3.12
+src = ["src", "tests"]         # Donde está nuestro código (para ordenar los imports)
+extend-exclude = [
+    # Herramientas de gestión backlog (Github Project), anteriores a esta configuración. Se excluyen para no reformatearlas fuera del alcance de la tarea 21
+    "scripts/crear_backlog.py",
+    "scripts/metricas_project.py"
+]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",                                         # pycodestyle: Estilo PEP 8
+    "F",                                              # pyflakes: errores reales (variables sin usar, imports inexistentes)
+    "I",                                              # isort: imports ordenados
+    "B",                                              # bugbear: patrones que suelen causar bugs
+    "UP",                                             # pyupgrade: Sintaxis moderna
+    "S",                                              # bandit: problemas de seguridad (claves en el código)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]                                 # en las pruebas si se usa assert
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"                          # error si se usa una marca no registrada (evita typos)
+asyncio_mode = "auto"                                 # las pruebas async corren sin decorarlas una por una 
+asyncio_default_fixture_loop_scope = "function"       # cada prueba async tiene su propio event loop: pruebas aisladas entre sí
+markers = [
+    "integration: requiere Odoo levantado (docker compose up -d odoo db)",
+]
+
