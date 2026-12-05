@@ -56,3 +56,33 @@ uv run pytest -m "not integration"
 ```
 
 La puesta en marcha de Odoo con docker se agrega en su propia tarea.
+
+### Odoo (Docker)
+
+Odoo Community **20.0** (imagen `odoo:20.0-20261203`) con PostgreSQL **17** (`postgres:17.12-bookworm`).
+
+Requisitos: Docker con Docker Compose (en macOS, [Colima](https://github.com/abiosoft/colima) o Docker Desktop) y al menos **4 GB de RAM** asignados a Docker.
+
+1. Completa en `.env` las variables `POSTGRES_PASSWORD`, `ODOO_DB` y `ODOO_ADMIN_PASSWORD` (ver `.env.example`).
+2. Levanta los servicios:
+
+```bash
+docker compose up -d
+```
+
+El primer arranque crea la base `ODOO_DB` con idioma `es_CL`, país Chile (moneda CLP y localización chilena) y los módulos CRM (`crm`) y Facturación (`account`); tarda 1–2 minutos. Odoo queda en http://localhost:8069 (solo accesible desde este equipo), usuario `admin`.
+
+Comandos útiles:
+
+```bash
+docker compose ps -a              # estado de los servicios (odoo-init debe terminar con "Exited (0)")
+docker compose logs -f odoo       # logs del servidor
+docker compose stop               # detiene los servicios sin borrar datos
+```
+
+Reiniciar desde cero (**borra la base y todos los datos de Odoo**):
+
+```bash
+docker compose down -v
+docker compose up -d
+```
