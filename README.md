@@ -39,4 +39,20 @@ python scripts/metricas_project.py --owner <usuario> --project 1
 
 ## Puesta en marcha
 
-Se completa durante el Sprint 1 (tareas de entorno y repositorio base).
+Requisitos: [uv](https://docs.astral.sh/uv/getting-started/installation/). 
+uv instala por su cuenta la versión de Python del proyecto (3.12, según `.python-version`).
+
+```bash
+uv sync  # crea .venv e instala las dependencias exactas de uv.lock
+cp .env.example .env  # luego completa .env con tus credenciales (nunca se sube al repositorio)
+```
+
+Verificación (los mismos pasos que ejecuta la CI en cada PR):
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest -m "not integration"
+```
+
+La puesta en marcha de Odoo con docker se agrega en su propia tarea.
