@@ -1,0 +1,65 @@
+# Odoo Community 20 + PostgreSQL 17 para el prototipo
+# Uso: docker compose up -d • Variables: ver .env.example
+
+# Variables comunes de los servicios de Odoo (un "ancla" YAML: se define una vez y se reutiliza)
+x-odoo-env: &odoo-env
+  PGHOST: db  # nombre del servicio de PostgreSQL en la red interna de Compose
+  PGPORT: "5432"
+  PGUSER: ${POSTGRES_USER}
+  PGPASSWORD: ${POSTGRES_PASSWORD}
+  ODOO_DB: ${ODOO_DB}
+  ODOO_ADMIN_PASSWORD: ${ODOO_ADMIN_PASSWORD}
+
+services:
+  # Base de datos. No publica puertos: solo Odoo la usa, por la red interna
+  db:
+    image: postgres:17.12-bookworm
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:  # "sano" = PostgreSQL ya acepta conexiones
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Inicialización: crea la base y deja instalados crm y account. Corre y termina.
+  # Es idempotente: si la base ya existe, no la recrea.
+  odoo-init:
+    image: odoo:20.0-20261203
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *odoo-env
+    volumes:
+      - odoo-data:/var/lib/odoo
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - | 
+        set -e
+        if psql -d "$$ODOO_DB" -tAc "select 1" >/dev/null 2>&1; then
+        echo "La base $$ODOO_DB ya existe: se omite la creación"
+        else
+        odoo db init "$$ODOO_DB" --language es_CL --country CL --password "$$ODOO_ADMIN_PASSWORD"
+        fi
+        odoo module install -d "$$ODOO_DB" crm account 
+
+  # Servidor web de Odoo, fijado a una sola base y sin el adminstrador de bases.
+  odoo:
+    image: odoo:20.0-20261203
+    depends_on:
+      odoo-init:
+        condition: service_completed_successfully
+    environment: *odoo-env
+    command: ["odoo","--database=${ODOO_DB}", "--db-filter=^${ODOO_DB}$$", "--no-database-list"]
+    ports:
+      - "127.0.0.1:8069:8069"  # solo accesible desde esta computadora, no desde la red
+    volumes: 
+      - odoo-data:/var/lib/odoo
+    
+volumes:
+  db-data:   # datos de PostgreSQL
+  odoo-data: # filestore de Odoo (adjuntos, imágenes)
