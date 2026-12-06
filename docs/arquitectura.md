@@ -69,4 +69,4 @@
 - **ADR-002:** Python 3.12 + uv; SDK MCP oficial.
 - **ADR-003:** Gemini como proveedor inicial detrás de una interfaz `LLMProvider` intercambiable. En el plan gratuito, Google puede usar el contenido para mejorar sus productos: solo se envían datos ficticios y enmascarados.
 - **ADR-004:** SQLite para estado local (aprobaciones, auditoría, bóveda).
-- **ADR-005:** API externa de Odoo a utilizar (se decide en el Sprint 1 según la versión fijada).
+- **ADR-005:** API externa de Odoo: **JSON-2 con API key** de un usuario técnico de mínimo privilegio (Odoo 20; XML-RPC/JSON-RPC están obsoletas). Ver [ADR-005](decisiones/ADR-005-odoo-api.md).
