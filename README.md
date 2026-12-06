@@ -86,3 +86,14 @@ Reiniciar desde cero (**borra la base y todos los datos de Odoo**):
 docker compose down -v
 docker compose up -d
 ```
+
+### Usuario técnico de la API (`agente_api`)
+
+El código opera sobre Odoo con la **API JSON-2** y la API key de un usuario técnico con permisos
+mínimos (sin eliminar, sin ajustes ni administración de usuarios). Para crearlo y configurar sus
+permisos, sigue «Cómo reproducir» en [ADR-005](docs/decisiones/ADR-005-odoo-api.md). Después
+completa `ODOO_USER` y `ODOO_API_KEY` en `.env` y verifica:
+
+```bash
+uv run python scripts/probar_api_odoo.py  # debe terminar con "20/20 verificaciones correctas"
+```
